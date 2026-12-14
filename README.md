@@ -41,6 +41,10 @@ For services that require credentials, use the credential broker and [ProviderSe
 
 Enable the framework’s `host` feature to [install provider packages, inspect manifests, and call providers](rust/magicmtn-provider-framework/src/host.rs) from a Rust application. See the [integration guide](docs/integration.md) for model discovery, search requests, error reporting, and message limits.
 
+## Submit a provider to the Registry
+
+Follow [Add a provider to the Registry](https://magicmtn.ai/docs/providers/add-a-provider/) to test your implementation and document each capability. Publish your provider on GitHub under an open-source license, then [submit a provider issue](https://github.com/useMagicMtn/provider-sdk/issues/new?template=provider-submission.yml) for review.
+
 ## Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing. Please [report vulnerabilities privately](SECURITY.md).

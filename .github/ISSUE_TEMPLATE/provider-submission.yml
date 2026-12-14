@@ -1,0 +1,44 @@
+name: Submit a provider
+description: Request a listing in the MagicMtn Provider Registry.
+title: "[Provider] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Add your provider’s name to the issue title. Before submitting, [check the Registry requirements](https://magicmtn.ai/docs/providers/add-a-provider/). This issue is public. Keep credentials and account details private.
+  - type: input
+    id: author
+    attributes:
+      label: Author or organization
+      description: Who should receive credit in the Registry? Enter an individual’s name or an organization’s name.
+      placeholder: MagicMtn
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: In one or two sentences, describe what users can do with this provider.
+      placeholder: Run chat models and execute code in isolated Linux sandboxes.
+    validations:
+      required: true
+  - type: dropdown
+    id: capabilities
+    attributes:
+      label: Capabilities
+      description: Select every capability the provider supplies.
+      multiple: true
+      options:
+        - Inference
+        - Sandboxing
+        - Web Search
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Public GitHub repository URL
+      description: Link to the public repository containing the provider source, open-source license, and documentation.
+      placeholder: https://github.com/your-org/your-provider
+    validations:
+      required: true
