@@ -7,6 +7,12 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/useMagicMtn/provider-sdk/releases/latest"><img src="https://img.shields.io/github/v/release/useMagicMtn/provider-sdk" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/useMagicMtn/provider-sdk" alt="Apache 2.0 license"></a>
+  <a href="https://app.codecov.io/gh/useMagicMtn/provider-sdk"><img src="https://codecov.io/gh/useMagicMtn/provider-sdk/branch/main/graph/badge.svg" alt="Code coverage"></a>
+</p>
+
 <p align="center"><a href="examples/minimal-provider">Echo example</a> &nbsp;•&nbsp; <a href="docs/integration.md">Integration guide</a> &nbsp;•&nbsp; <a href="CONTRIBUTING.md">Contributing</a> &nbsp;•&nbsp; <a href="CHANGELOG.md">Changelog</a></p>
 
 Connect a model, sandbox, image registry, or search service to [MagicMtn](https://github.com/useMagicMtn/magicmtn) with Rust. A provider runs as a separate executable. MagicMtn starts it, discovers its capabilities, and sends requests over standard input and output.
