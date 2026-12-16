@@ -2,6 +2,7 @@
 name = "magicmtn-provider-framework"
 version = "0.1.0"
 edition = "2021"
+authors = ["MagicMtn"]
 license = "Apache-2.0"
 repository = "https://github.com/useMagicMtn/provider-sdk"
 description = "Persistent RPC runner and optional installation host for MagicMtn providers"
@@ -51,3 +52,6 @@ required-features = ["host"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt"] }
+
+[package.metadata.docs.rs]
+all-features = true

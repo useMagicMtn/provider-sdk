@@ -1,0 +1,41 @@
+name: Publish Rust crates
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Match both package versions to the release tag
+        run: |
+          for crate in magicmtn-sdk magicmtn-provider-framework; do
+            test "v$(cargo pkgid -p "$crate" | sed 's/.*[#@]//')" = "$GITHUB_REF_NAME"
+          done
+      - run: cargo test --workspace --all-features --locked
+      - run: cargo test -p magicmtn-provider-framework --locked
+      - run: cargo publish --dry-run --locked -p magicmtn-sdk -p magicmtn-provider-framework
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
+        id: auth
+      - run: cargo publish --locked -p magicmtn-sdk -p magicmtn-provider-framework
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

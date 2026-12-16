@@ -41,4 +41,30 @@ Explain the behavior, compatibility impact, and checks you ran in your pull requ
 
 ## Verify distribution packages
 
-Run `cargo package --locked --workspace --exclude minimal-magicmtn-provider` from a clean checkout. Inspect both archives in `target/package` for the Apache 2.0 license and bundled configuration files. For each release, move the unreleased entries under a linked version heading with its UTC publication date, newest first.
+Run `cargo package --locked --workspace --exclude minimal-magicmtn-provider` from a clean checkout. Inspect both archives in `target/package` for the crate README and Apache 2.0 license. For each release, move the unreleased entries under a linked version heading with its UTC publication date, newest first.
+
+## Publish the Rust crates
+
+Keep both crate versions in sync and update the framework’s dependency on `magicmtn-sdk` when it needs a newer SDK. Check the packages together so Cargo can verify the framework against the packaged SDK before either crate reaches crates.io.
+
+```sh
+cargo publish --dry-run --locked -p magicmtn-sdk -p magicmtn-provider-framework
+```
+
+### First publication
+
+The first upload requires a crates.io account with a verified email and an API token with permission to publish new crates. From the clean revision you intend to distribute, authenticate with `cargo login` and run the following command once.
+
+```sh
+cargo publish --locked -p magicmtn-sdk -p magicmtn-provider-framework
+```
+
+Confirm that both versions are available on crates.io, then revoke the bootstrap token. Create the `release` environment in GitHub and restrict it to release tags. In each crate’s [trusted publishing settings](https://crates.io/docs/trusted-publishing), authorize the GitHub repository `useMagicMtn/provider-sdk`, workflow filename `publish.yml`, and environment `release`.
+
+### Subsequent releases
+
+Publish a GitHub release with a tag matching both manifests, such as `v0.1.1`. The [publish workflow](.github/workflows/publish.yml) checks the tag, tests the workspace, and runs a dry run before requesting a short-lived crates.io token. If only the SDK uploads successfully, check the registry before retrying and publish only the missing framework version from the same revision.
+
+### Switch a provider to published crates
+
+Once both versions are available, remove the SDK path overrides from the provider’s local Cargo configuration and run `cargo check --all-features`. Review the lockfile for registry sources and checksums on both crates. Run `cargo test --locked` and any provider-specific feature checks before removing the SDK checkout and patch steps from CI. Keep local path overrides optional for work across repositories.
