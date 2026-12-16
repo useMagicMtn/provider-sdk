@@ -4,6 +4,8 @@ User-visible changes grouped by SDK release, newest first. Dates are publication
 
 ## Unreleased
 
+- Document how to build a standalone provider with the published crates and enable the host API for tests.
+
 - Add setup guides for both Rust crates and include the optional host API in the framework’s docs.rs documentation.
 
 ## [0.1.0](https://github.com/useMagicMtn/provider-sdk/releases/tag/v0.1.0) — 2026-12-15

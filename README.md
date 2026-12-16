@@ -9,6 +9,8 @@
 
 <p align="center">
   <a href="https://github.com/useMagicMtn/provider-sdk/releases/latest"><img src="https://img.shields.io/github/v/release/useMagicMtn/provider-sdk" alt="Latest release"></a>
+  <a href="https://crates.io/crates/magicmtn-sdk"><img src="https://img.shields.io/crates/v/magicmtn-sdk?label=magicmtn-sdk" alt="magicmtn-sdk on crates.io"></a>
+  <a href="https://crates.io/crates/magicmtn-provider-framework"><img src="https://img.shields.io/crates/v/magicmtn-provider-framework?label=magicmtn-provider-framework" alt="magicmtn-provider-framework on crates.io"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/useMagicMtn/provider-sdk" alt="Apache 2.0 license"></a>
   <a href="https://app.codecov.io/gh/useMagicMtn/provider-sdk"><img src="https://codecov.io/gh/useMagicMtn/provider-sdk/branch/main/graph/badge.svg" alt="Code coverage"></a>
 </p>
@@ -17,9 +19,19 @@
 
 Connect a model, sandbox, image registry, or search service to [MagicMtn](https://github.com/useMagicMtn/magicmtn) with Rust. A provider runs as a separate executable. MagicMtn starts it, discovers its capabilities, and sends requests over standard input and output.
 
+## Add the SDK to a provider
+
+Install [Rust and Cargo](https://rustup.rs/), then run this command in your provider’s Rust project.
+
+```sh
+cargo add magicmtn-sdk magicmtn-provider-framework
+```
+
+Implement a [backend trait](https://docs.rs/magicmtn-sdk/) and pass it to a [framework runner](https://docs.rs/magicmtn-provider-framework/). The [echo provider](examples/minimal-provider/src/main.rs) shows how to pair `InferenceBackend` with `run_inference`.
+
 ## Try the echo provider
 
-With [Rustup](https://rustup.rs/) installed, run this command from the repository root. The example runs locally without an account, API key, or MagicMtn server.
+From the root of this SDK repository, run the conformance tests. The example runs locally without an account, API key, or MagicMtn server.
 
 ```sh
 cargo test --locked -p minimal-magicmtn-provider
@@ -45,7 +57,13 @@ For services that require credentials, use the credential broker and [ProviderSe
 
 ## Embed a host
 
-Enable the framework’s `host` feature to [install provider packages, inspect manifests, and call providers](rust/magicmtn-provider-framework/src/host.rs) from a Rust application. See the [integration guide](docs/integration.md) for model discovery, search requests, error reporting, and message limits.
+To install packages, inspect manifests, and call providers from a Rust application, enable the framework’s [host API](https://docs.rs/magicmtn-provider-framework/latest/magicmtn_provider_framework/host/).
+
+```sh
+cargo add magicmtn-provider-framework --features host
+```
+
+If only your tests launch providers, add `--dev` to that command. See the [integration guide](docs/integration.md) for model discovery, search requests, error reporting, and message limits.
 
 ## Submit a provider to the Registry
 

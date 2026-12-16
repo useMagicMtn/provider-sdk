@@ -23,22 +23,28 @@ Try changing the message in the test’s `infer()` helper. Run the test again an
 
 ## Create a separate project
 
-Copy this directory outside the workspace. In the copied `Cargo.toml`, replace each SDK `path` entry with the same Git source, preserving the host feature for tests. Add a `rev` field with the same commit hash to all three entries to pin a revision.
+Copy this directory outside the SDK workspace. Keep the `[package]` section in the copy’s `Cargo.toml` and replace both dependency sections with the following. Cargo downloads [magicmtn-sdk](https://crates.io/crates/magicmtn-sdk) and [magicmtn-provider-framework](https://crates.io/crates/magicmtn-provider-framework) from crates.io. The tests enable the framework’s [host API](https://docs.rs/magicmtn-provider-framework/latest/magicmtn_provider_framework/host/) to launch the executable.
 
 ```toml
 [dependencies]
-magicmtn-sdk = { git = "https://github.com/useMagicMtn/provider-sdk" }
-magicmtn-provider-framework = { git = "https://github.com/useMagicMtn/provider-sdk" }
+magicmtn-sdk = "0.1.0"
+magicmtn-provider-framework = "0.1.0"
 anyhow = "1"
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [dev-dependencies]
-magicmtn-provider-framework = { git = "https://github.com/useMagicMtn/provider-sdk", features = ["host"] }
+magicmtn-provider-framework = { version = "0.1.0", features = ["host"] }
 flate2 = "1"
 tar = "0.4"
 tempfile = "3"
 sha2 = "0.10"
 ```
 
-Run `cargo test` in the new project to generate its lockfile. Rename the executable in the manifest and the test’s `CARGO_BIN_EXE_` lookup together. Replace `Echo` with your backend and update the advertised tasks and tests. See the [integration guide](../../docs/integration.md) for handling failures and discovering models.
+From the copied directory, run the tests to generate `Cargo.lock` and verify the standalone project.
+
+```sh
+cargo test
+```
+
+All three conformance tests should pass. Rename the executable in the manifest and the test’s `CARGO_BIN_EXE_` lookup together. Replace `Echo` with your backend and update the advertised tasks and tests. See the [integration guide](../../docs/integration.md) for handling failures and discovering models.

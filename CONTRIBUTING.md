@@ -2,6 +2,8 @@
 
 Start with the [echo provider](examples/minimal-provider/README.md) to see a complete request travel from a host to a provider and back.
 
+For a new provider, [add the published crates](README.md#add-the-sdk-to-a-provider) in your own Rust project. Follow the steps below to work on the SDK itself.
+
 ## Set up your checkout
 
 Install [Rustup](https://rustup.rs/) and a native linker. On macOS, install the Xcode Command Line Tools. On Ubuntu, install `build-essential`. Rustup reads [rust-toolchain.toml](rust-toolchain.toml) and selects Rust 1.100.0 with Clippy and rustfmt.
@@ -20,7 +22,7 @@ The [workspace](Cargo.toml) includes both libraries and the example. Run `cargo 
 
 ## Test a provider against a local SDK
 
-For a provider that depends on both crates through crates.io, put the following overrides in the provider’s local `.cargo/config.toml`. These paths assume the provider and SDK checkouts share a parent directory.
+When testing SDK changes before publication, temporarily override both crates in the provider’s local `.cargo/config.toml`. These paths assume the provider and SDK checkouts share a parent directory.
 
 ```toml
 [patch.crates-io]
@@ -28,7 +30,7 @@ magicmtn-sdk = { path = "../provider-sdk/rust/magicmtn-sdk" }
 magicmtn-provider-framework = { path = "../provider-sdk/rust/magicmtn-provider-framework" }
 ```
 
-Run `cargo tree -p magicmtn-provider-framework` from the provider root and confirm both paths point to your checkout. Run the provider’s tests and keep machine-specific overrides out of the pull request.
+Run `cargo tree -p magicmtn-provider-framework` from the provider root and confirm both paths point to your checkout. Run the provider’s tests, then remove the overrides and run `cargo check` again. Keep local paths and temporary lockfile changes out of your pull request.
 
 ## Review compatibility
 
@@ -51,20 +53,10 @@ Keep both crate versions in sync and update the framework’s dependency on `mag
 cargo publish --dry-run --locked -p magicmtn-sdk -p magicmtn-provider-framework
 ```
 
-### First publication
-
-The first upload requires a crates.io account with a verified email and an API token with permission to publish new crates. From the clean revision you intend to distribute, authenticate with `cargo login` and run the following command once.
-
-```sh
-cargo publish --locked -p magicmtn-sdk -p magicmtn-provider-framework
-```
-
-Confirm that both versions are available on crates.io, then revoke the bootstrap token. Create the `release` environment in GitHub and restrict it to release tags. In each crate’s [trusted publishing settings](https://crates.io/docs/trusted-publishing), authorize the GitHub repository `useMagicMtn/provider-sdk`, workflow filename `publish.yml`, and environment `release`.
-
-### Subsequent releases
+The [trusted publishing settings](https://crates.io/docs/trusted-publishing) for both crates should authorize `useMagicMtn/provider-sdk`, workflow `publish.yml`, and environment `release`.
 
 Publish a GitHub release with a tag matching both manifests, such as `v0.1.1`. The [publish workflow](.github/workflows/publish.yml) checks the tag, tests the workspace, and runs a dry run before requesting a short-lived crates.io token. If only the SDK uploads successfully, check the registry before retrying and publish only the missing framework version from the same revision.
 
-### Switch a provider to published crates
+## Upgrade a provider to a published release
 
-Once both versions are available, remove the SDK path overrides from the provider’s local Cargo configuration and run `cargo check --all-features`. Review the lockfile for registry sources and checksums on both crates. Run `cargo test --locked` and any provider-specific feature checks before removing the SDK checkout and patch steps from CI. Keep local path overrides optional for work across repositories.
+Check the versions of [magicmtn-sdk](https://crates.io/crates/magicmtn-sdk) and [magicmtn-provider-framework](https://crates.io/crates/magicmtn-provider-framework). Update both version requirements in the provider’s `Cargo.toml`, including any development dependencies. Remove local SDK path overrides and run `cargo check --all-features`. Review the lockfile for registry sources and checksums on both crates. Run `cargo test --locked` and any provider-specific feature checks before removing the SDK checkout and patch steps from CI. Keep local path overrides optional for work across repositories.
